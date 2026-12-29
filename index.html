@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Region Checker — Soi Cụm Server Gốc (EU / Châu Á / Mỹ)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223b;
+      --border: #273357;
+      --text: #e8eefc;
+      --muted: #93a3c7;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --eu-bg: rgba(99, 102, 241, 0.16);
+      --eu-fg: #a5b4fc;
+      --eu-bd: rgba(99, 102, 241, 0.45);
+      --asia-bg: rgba(16, 185, 129, 0.16);
+      --asia-fg: #6ee7b7;
+      --asia-bd: rgba(16, 185, 129, 0.45);
+      --us-bg: rgba(244, 63, 94, 0.16);
+      --us-fg: #fda4af;
+      --us-bd: rgba(244, 63, 94, 0.45);
+      --am-bg: rgba(245, 158, 11, 0.16);
+      --am-fg: #fcd34d;
+      --am-bd: rgba(245, 158, 11, 0.45);
+      --unk-bg: rgba(148, 163, 184, 0.14);
+      --unk-fg: #cbd5e1;
+      --unk-bd: rgba(148, 163, 184, 0.35);
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-fg: #fbbf24;
+      --err-bg: rgba(239, 68, 68, 0.14);
+      --err-fg: #fca5a5;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top, #141e3c 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      background: #0c1224;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #222e4f; }
+
+    .hint {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .pill-EU { background: var(--eu-bg); color: var(--eu-fg); border-color: var(--eu-bd); }
+    .pill-ASIA { background: var(--asia-bg); color: var(--asia-fg); border-color: var(--asia-bd); }
+    .pill-US { background: var(--us-bg); color: var(--us-fg); border-color: var(--us-bd); }
+    .pill-AMERICAS { background: var(--am-bg); color: var(--am-fg); border-color: var(--am-bd); }
+    .pill-UNKNOWN { background: var(--unk-bg); color: var(--unk-fg); border-color: var(--unk-bd); }
+
+    .results {
+      margin-top: 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .res-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+
+    .res-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .res-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .res-id a {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+    .res-id a:hover { text-decoration: underline; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+
+    .metric-k {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .metric-v {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .tag-warn {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .tag-err {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--err-bg);
+      color: var(--err-fg);
+      font-size: 13px;
+    }
+
+    .src-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #60a5fa;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌐 TikTok Region Checker</h1>
+      <p class="subtitle">
+        Xác định <strong>cụm server lưu trữ thật</strong> của tài khoản TikTok (<strong>EU / Châu Á / Mỹ / Châu Mỹ</strong>) — không bị đánh lừa bởi Proxy IP (<code>locationCreated</code>).
+      </p>
+    </header>
+
+    <section class="card">
+      <label for="inputBox">Nhập link video TikTok hoặc Video ID (mỗi dòng 1 link, tối đa 20 dòng):</label>
+      <textarea
+        id="inputBox"
+        placeholder="Ví dụ:&#10;https://www.tiktok.com/@chan.mio6/video/7724632749956418838&#10;https://vt.tiktok.com/...&#10;7724648191089462550"
+      ></textarea>
+
+      <div class="actions">
+        <button id="btnCheck" class="btn-primary">Kiểm tra</button>
+        <button id="btnSample" class="btn-secondary">Dán mẫu thử</button>
+        <button id="btnCopy" class="btn-secondary" style="display:none;">Copy kết quả</button>
+        <button id="btnClear" class="btn-secondary">Xóa</button>
+        <span class="hint">Phím tắt: Ctrl + Enter</span>
+      </div>
+
+      <div class="legend">
+        <span class="pill pill-EU">EU / UK (no1a)</span>
+        <span class="pill pill-ASIA">Châu Á (alisg)</span>
+        <span class="pill pill-US">Mỹ (useast5 / useast8)</span>
+        <span class="pill pill-AMERICAS">Châu Mỹ / Quốc tế (maliva)</span>
+      </div>
+    </section>
+
+    <section id="results" class="results"></section>
+
+    <footer>
+      Chế độ Hybrid: Đọc trực tiếp cụm lưu trữ <code>TOS</code> từ TikTok (chuẩn 100%) + tự động dự phòng giải mã Snowflake <code>Video ID</code> khi video bị xóa/ẩn.
+    </footer>
+  </div>
+
+  <script>
+    const SHARD_MAP = {
+      0x02: { group: "EU", label: "Châu Âu / Anh (EU / UK)", cluster: "no1a" },
+      0x16: { group: "EU", label: "Châu Âu / Anh (EU / UK)", cluster: "no1a" },
+      0x17: { group: "EU", label: "Châu Âu / Anh (EU / UK)", cluster: "no1a" },
+      0x01: { group: "ASIA", label: "Châu Á (APAC)", cluster: "alisg" },
+      0x06: { group: "ASIA", label: "Châu Á (APAC)", cluster: "alisg" },
+      0x07: { group: "ASIA", label: "Châu Á (APAC)", cluster: "alisg" },
+      0x08: { group: "ASIA", label: "Châu Á (APAC)", cluster: "alisg" },
+      0x12: { group: "ASIA", label: "Châu Á (APAC)", cluster: "alisg" },
+      0x34: { group: "ASIA", label: "Châu Á (APAC)", cluster: "alisg" },
+    };
+
+    const inputBox = document.getElementById("inputBox");
+    const btnCheck = document.getElementById("btnCheck");
+    const btnSample = document.getElementById("btnSample");
+    const btnCopy = document.getElementById("btnCopy");
+    const btnClear = document.getElementById("btnClear");
+    const resultsEl = document.getElementById("results");
+
+    let latestSummaries = [];
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtUnixVN(sec) {
+      if (!sec) return "—";
+      const d = new Date(sec * 1000);
+      return d.toLocaleString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        hour12: false,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      }) + " (+07)";
+    }
+
+    function offlineSnowflakeFallback(rawLine, reason) {
+      const m = rawLine.match(/\b(6\d{17,18}|7\d{18,19})\b/);
+      if (!m) {
+        return { ok: false, error: reason || "Không thể gọi API và không tìm thấy Video ID 19 chữ số." };
+      }
+      const videoId = m[1];
+      const idBig = BigInt(videoId);
+      const itemTs = Number(idBig >> 32n);
+      const low32 = Number(idBig & 0xffffffffn);
+      const lastByte = low32 & 0xff;
+      const lastByteHex = "0x" + lastByte.toString(16).padStart(2, "0");
+      const guessed = SHARD_MAP[lastByte] || null;
+      return {
+        ok: true,
+        source: "offline_snowflake",
+        videoId,
+        canonicalUrl: `https://www.tiktok.com/@/video/${videoId}`,
+        region: guessed
+          ? {
+              group: guessed.group,
+              label: guessed.label,
+              detail: `Suy luận offline từ Snowflake shard ${lastByteHex}`,
+              cluster: guessed.cluster,
+              confidence: "snowflake_estimate",
+            }
+          : {
+              group: "UNKNOWN",
+              label: `Chưa có trong bảng (${lastByteHex})`,
+              detail: "Shard chưa có trong bảng offline",
+              cluster: null,
+              confidence: "unknown",
+            },
+        locationCreated: null,
+        proxyMismatch: false,
+        author: null,
+        timing: { createTime: null, itemTs, skewSeconds: null },
+        snowflake: { videoId, itemTs, lastByte, lastByteHex },
+        warning: reason || "Đang chạy ở chế độ offline (giải mã trực tiếp từ Video ID).",
+      };
+    }
+
+    async function checkOne(line) {
+      try {
+        const res = await fetch(`/api/check?input=${encodeURIComponent(line)}`);
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          return offlineSnowflakeFallback(line, "Không kết nối được backend /api/check — đã chuyển sang giải mã Snowflake offline.");
+        }
+        return data;
+      } catch {
+        return offlineSnowflakeFallback(line, "Không kết nối được backend /api/check — đã chuyển sang giải mã Snowflake offline.");
+      }
+    }
+
+    function renderLoading(line) {
+      const card = document.createElement("div");
+      card.className = "res-item";
+      card.innerHTML = `<span class="spinner"></span> Đang kiểm tra: <span class="res-id">${esc(line)}</span>`;
+      return card;
+    }
+
+    function renderResult(card, line, data) {
+      if (!data || !data.ok) {
+        card.innerHTML = `
+          <div class="res-top">
+            <div class="res-id">${esc(line)}</div>
+          </div>
+          <div class="tag-err">❌ ${esc(data?.error || "Lỗi không xác định")}</div>
+        `;
+        return `${line} => LỖI: ${data?.error || "Không xác định"}`;
+      }
+
+      const grp = data.region?.group || "UNKNOWN";
+      const pillClass = `pill pill-${["EU", "ASIA", "US", "AMERICAS"].includes(grp) ? grp : "UNKNOWN"}`;
+      const clusterTag = data.region?.cluster ? ` (${data.region.cluster})` : "";
+      const srcLabel =
+        data.source === "tiktok_live"
+          ? "✓ Chuẩn 100% (TOS)"
+          : "⚡ Dự phòng Snowflake";
+
+      const authorText = data.author?.uniqueId
+        ? `@${data.author.uniqueId}${data.author.nickname ? ` (${data.author.nickname})` : ""}`
+        : "—";
+
+      const locText = data.locationCreated
+        ? `${data.locationCreated}${data.proxyMismatch ? " ⚠️ Proxy khác cụm server" : ""}`
+        : "—";
+
+      const skewText =
+        typeof data.timing?.skewSeconds === "number"
+          ? `${data.timing.skewSeconds > 0 ? "+" : ""}${data.timing.skewSeconds}s`
+          : "—";
+
+      const shardText = data.snowflake?.lastByteHex
+        ? `${data.snowflake.lastByteHex} (${data.snowflake.lastByte})`
+        : "—";
+
+      card.innerHTML = `
+        <div class="res-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="${pillClass}">${esc(data.region?.label || "Chưa xác định")}${esc(clusterTag)}</span>
+            <span class="src-badge">${srcLabel}</span>
+          </div>
+          <div class="res-id">
+            ID: <a href="${esc(data.canonicalUrl)}" target="_blank" rel="noopener noreferrer">${esc(data.videoId)}</a>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="metric">
+            <div class="metric-k">Cụm Server lưu trữ</div>
+            <div class="metric-v">${esc(data.region?.detail || "—")}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Kênh TikTok</div>
+            <div class="metric-v">${esc(authorText)}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">IP lúc đăng (locationCreated)</div>
+            <div class="metric-v">${esc(locText)}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Snowflake Shard / Lệch ID</div>
+            <div class="metric-v">${esc(shardText)} · Lệch: ${esc(skewText)}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Giờ cấp Video ID (Snowflake)</div>
+            <div class="metric-v">${esc(fmtUnixVN(data.timing?.itemTs))}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Giờ đăng (createTime)</div>
+            <div class="metric-v">${esc(fmtUnixVN(data.timing?.createTime))}</div>
+          </div>
+        </div>
+
+        ${data.warning ? `<div class="tag-warn">⚠️ ${esc(data.warning)}</div>` : ""}
+      `;
+
+      return `${data.videoId} | ${data.author?.uniqueId ? "@" + data.author.uniqueId : "N/A"} | Cụm: ${data.region?.label}${clusterTag} | IP: ${data.locationCreated || "N/A"} | Shard: ${data.snowflake?.lastByteHex || "?"} | Lệch: ${skewText}`;
+    }
+
+    async function runCheck() {
+      const lines = inputBox.value
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 20);
+
+      if (lines.length === 0) {
+        inputBox.focus();
+        return;
+      }
+
+      btnCheck.disabled = true;
+      btnCopy.style.display = "none";
+      resultsEl.innerHTML = "";
+      latestSummaries = new Array(lines.length).fill("");
+
+      const cards = lines.map((line) => {
+        const c = renderLoading(line);
+        resultsEl.appendChild(c);
+        return c;
+      });
+
+      // Run with concurrency limit = 3 to avoid rate-limiting
+      let cursor = 0;
+      const workers = Array.from({ length: Math.min(3, lines.length) }, async () => {
+        while (cursor < lines.length) {
+          const idx = cursor++;
+          const res = await checkOne(lines[idx]);
+          latestSummaries[idx] = renderResult(cards[idx], lines[idx], res);
+        }
+      });
+
+      await Promise.all(workers);
+      btnCheck.disabled = false;
+      btnCopy.style.display = "inline-block";
+    }
+
+    btnCheck.addEventListener("click", runCheck);
+
+    btnSample.addEventListener("click", () => {
+      inputBox.value = [
+        "7724632749956418838 - ChanMio",
+        "7724648191089462550 - emmagarcia929730",
+      ].join("\n");
+      inputBox.focus();
+    });
+
+    btnClear.addEventListener("click", () => {
+      inputBox.value = "";
+      resultsEl.innerHTML = "";
+      latestSummaries = [];
+      btnCopy.style.display = "none";
+      inputBox.focus();
+    });
+
+    btnCopy.addEventListener("click", async () => {
+      const text = latestSummaries.filter(Boolean).join("\n");
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = btnCopy.textContent;
+        btnCopy.textContent = "✓ Đã copy!";
+        setTimeout(() => (btnCopy.textContent = old), 1500);
+      } catch {
+        alert(text);
+      }
+    });
+
+    inputBox.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        runCheck();
+      }
+    });
+  </script>
+</body>
+</html>

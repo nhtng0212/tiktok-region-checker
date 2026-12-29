@@ -1,0 +1,10 @@
+{
+  "name": "tiktok-region-checker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Check TikTok account storage cluster (EU / Asia / US / Americas) and Snowflake videoID metadata",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
